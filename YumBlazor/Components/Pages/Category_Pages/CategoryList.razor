@@ -1,9 +1,10 @@
 ﻿@page "/category"
+@inject ICategoryRepository CategoryRepository
 
 @if (IsLoading)
 {
     <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
-        <img src="~/images/loading.gif" alt="loading">
+        <img src="images/loading.gif" alt="loading">
     </div>
 }
 else
@@ -24,11 +25,48 @@ else
                     </button>
                 </div>
             </div>
-            <p>Category's List</p>
+            @if (Categories.Any())
+            {
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach(var category in Categories)
+                    {
+                        <tr>
+                            <td>
+                                @category.Name
+                            </td>
+                            <td>
+                                Buttons
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
         </div>
     </div>
 }
 
 @code {
-    public bool IsLoading { get; set; } = false;
+    private bool IsLoading { get; set; } = false;
+    private IEnumerable<Category> Categories { get; set; } = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        IsLoading = true;
+        await LoadCategories();
+        IsLoading = false;
+    }
+
+    private async Task LoadCategories()
+    {
+        Categories = await CategoryRepository.GetAllAsync();
+    }
+
 }
