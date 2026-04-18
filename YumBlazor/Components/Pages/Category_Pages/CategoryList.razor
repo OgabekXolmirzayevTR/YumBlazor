@@ -54,14 +54,17 @@ else
 }
 
 @code {
-    private bool IsLoading { get; set; } = false;
+    private bool IsLoading { get; set; } = true;
     private IEnumerable<Category> Categories { get; set; } = [];
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        IsLoading = true;
-        await LoadCategories();
-        IsLoading = false;
+        if (firstRender)
+        {
+            await LoadCategories();
+            IsLoading = false;
+            StateHasChanged();
+        }
     }
 
     private async Task LoadCategories()
