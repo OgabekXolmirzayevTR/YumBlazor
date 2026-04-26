@@ -2,6 +2,7 @@
 @page "/category/update/{id:int}"
 @inject ICategoryRepository CategoryRepository
 @inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
 
 @if (IsProcessing)
 {
@@ -77,16 +78,20 @@ else
     private async Task UpsertCategory()
     {
         IsProcessing = true;
+
         if (Category.Id == 0)
         {
             //create
             await CategoryRepository.CreateAsync(Category);
+            await JSRuntime.ToastrSuccess("Category created successfully");
         }
         else
         {
             //update
             await CategoryRepository.UpdateAsync(Category);
+            await JSRuntime.ToastrSuccess("Category updated successfully");
         }
+
         IsProcessing = false;
         NavigationManager.NavigateTo("category");
     }
