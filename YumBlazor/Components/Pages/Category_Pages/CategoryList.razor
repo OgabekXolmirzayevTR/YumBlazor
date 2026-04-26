@@ -1,5 +1,13 @@
 ﻿@page "/category"
 @inject ICategoryRepository CategoryRepository
+@inject IJSRuntime JSRuntime
+
+<BsModal
+    OnModalConfirmation="ConfirmDelete_Click"
+    ButtonBootstrapStyle="btn-danger"
+    ButtonText="Delete"
+    Title=@GetDeletingModalTitle()>
+</BsModal>
 
 @if (IsLoading)
 {
@@ -45,7 +53,7 @@ else
                                 <a href="@($"category/update/{category.Id}")" class="btn btn-primary">
                                     <i class="bi bi-pencil-square"></i> Edit
                                 </a>
-                                <button class="btn btn-danger">
+                                    <button class="btn btn-danger" @onclick="() => HandleDelete(category.Id)">
                                     <i class="bi bi-trash3"></i> Delete
                                 </button>
                             </td>
@@ -61,6 +69,7 @@ else
 @code {
     private bool IsLoading { get; set; } = true;
     private IEnumerable<Category> Categories { get; set; } = [];
+    private int DeleteCategoryId { get; set; } = 0;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -77,4 +86,36 @@ else
         Categories = await CategoryRepository.GetAllAsync();
     }
 
+    private async Task HandleDelete(int id)
+    {
+        DeleteCategoryId = id;
+        await JSRuntime.InvokeVoidAsync("ShowConfirmationModal");
+    }
+
+    private async Task ConfirmDelete_Click(bool isConfirmed)
+    {
+        IsLoading = true;
+        await JSRuntime.InvokeVoidAsync("HideConfirmationModal");
+
+        if (isConfirmed && DeleteCategoryId != 0)
+        {
+            var result = await CategoryRepository.DeleteAsync(DeleteCategoryId);
+            if (result)
+                JSRuntime.ToastrSuccess("Category deleted successfully");
+            else
+                JSRuntime.ToastrError("Error encountered while deleting");
+
+            await LoadCategories();
+        }
+
+        DeleteCategoryId = 0;
+        IsLoading = false;
+    }
+
+    private string GetDeletingModalTitle()
+    {
+        var categoryName = Categories.FirstOrDefault(c => c.Id == DeleteCategoryId)?.Name ?? string.Empty;
+
+        return $"Are you sure you want to delete <strong>{categoryName}</strong> category?";
+    }
 }
