@@ -39,6 +39,9 @@ else
                     <thead>
                         <tr>
                             <th>Name</th>
+                            <th>Price</th>
+                            <th>Special Tag</th>
+                            <th>Category</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -49,6 +52,9 @@ else
                             <td>
                                 @product.Name
                             </td>
+                            <td>@product.Price.ToString("C", CultureInfo.GetCultureInfo("en-us"))</td>
+                            <td>@product.SpecialTag</td>
+                            <td>@product.Category.Name</td>
                             <td>
                                 <a href="@($"product/update/{product.Id}")" class="btn btn-primary">
                                     <i class="bi bi-pencil-square"></i> Edit
