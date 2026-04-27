@@ -51,6 +51,6 @@ public class ProductRepository(ApplicationDbContext dbContext) : IProductReposit
 
     public async Task<IEnumerable<Product>> GetAllAsync()
     {
-        return await dbContext.Products.ToListAsync();
+        return await dbContext.Products.Include(x => x.Category).ToListAsync();
     }
 }
