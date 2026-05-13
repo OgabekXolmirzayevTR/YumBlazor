@@ -4,6 +4,7 @@
 @inject ICategoryRepository CategoryRepository
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime
+@inject  IWebHostEnvironment WebHostEnvironment
 
 @if (IsProcessing)
 {
@@ -52,6 +53,26 @@ else
                         <label for="category">Category</label>
                         <ValidationMessage For="@(() => Product.CategoryId)" />
                     </div>
+                    <div class="form-floating py-3 col-12">
+                        @if (Product.ImageUrl == null)
+                        {
+                            <InputFile OnChange="LoadFiles" class="form-control  pb-3" id="customFile"
+                                       accept="image/x-png,image/jpeg"></InputFile>
+                            <label for="customFile">Upload Image</label>
+                        }
+
+                        @if (Product.ImageUrl != null)
+                        {
+                            <div class="row">
+                                <div class="col-3">
+                                    <img src="@Product.ImageUrl" alt="Product Image" class="img-thumbnail">
+                                </div>
+                                <div class="col-md-9">
+                                    <i class="bi bi-trash btn btn-outline-danger" @onclick="DeleteImage">Remove</i>
+                                </div>
+                            </div>
+                        }
+                    </div>
                     <div class="row mt-3">
                         <div class="col-6 col-md-3">
                             <button type="submit" class="btn btn-primary form-control" disabled="@(IsProcessing || Product.CategoryId == 0)">
@@ -80,6 +101,13 @@ else
     private IEnumerable<Category> Categories = new List<Category>();
 
     private bool IsProcessing { get; set; } = true;
+    private string? DirectoryPath { get; set; }
+
+    protected override Task OnInitializedAsync()
+    {
+        DirectoryPath = Path.Combine(WebHostEnvironment.WebRootPath, "images", "product");
+        return base.OnInitializedAsync();
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -120,5 +148,44 @@ else
 
         IsProcessing = false;
         NavigationManager.NavigateTo("product");
+    }
+
+    private async Task LoadFiles(InputFileChangeEventArgs e)
+    {
+        IsProcessing = true;
+
+        var file = e.File;
+        var fileInfo = new FileInfo(file.Name);
+        var newFileName = $"{Guid.NewGuid()}.{fileInfo.Extension}";
+
+        if (!Directory.Exists(DirectoryPath))
+        {
+            Directory.CreateDirectory(DirectoryPath);
+        }
+
+        var path = Path.Combine(DirectoryPath, newFileName);
+        await using var fileStream = new FileStream(path, FileMode.Create);
+        await file.OpenReadStream(file.Size).CopyToAsync(fileStream);
+
+        Product.ImageUrl = $"/images/product/{newFileName}";
+
+        IsProcessing = false;
+    }
+
+    void DeleteImage()
+    {
+        if (Product.ImageUrl == null)
+            return;
+
+
+        var fileToDelete = Product.ImageUrl.Split('/').Reverse().First();
+        var filePathToDeleteImage = Path.Combine(DirectoryPath, fileToDelete);
+
+        if (!File.Exists(filePathToDeleteImage))
+            return;
+
+        File.Delete(filePathToDeleteImage);
+
+        Product.ImageUrl = null;
     }
 }
