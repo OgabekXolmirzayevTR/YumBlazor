@@ -53,7 +53,7 @@ else
                                 @product.Name
                             </td>
                             <td>@product.Price.ToString("C", CultureInfo.GetCultureInfo("en-us"))</td>
-                            <td>@product.SpecialTag</td>
+                            <td><span class="badge text-bg-info">@product.SpecialTag</span></td>
                             <td>@product.Category.Name</td>
                             <td>
                                 <a href="@($"product/update/{product.Id}")" class="btn btn-primary">
