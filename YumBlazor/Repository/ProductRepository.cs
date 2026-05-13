@@ -4,7 +4,10 @@ using YumBlazor.Repository.IRepository;
 
 namespace YumBlazor.Repository;
 
-public class ProductRepository(ApplicationDbContext dbContext) : IProductRepository
+public class ProductRepository(
+    ApplicationDbContext dbContext,
+    IWebHostEnvironment webHostEnvironment)
+    : IProductRepository
 {
     public async Task<Product> CreateAsync(Product product)
     {
@@ -35,6 +38,13 @@ public class ProductRepository(ApplicationDbContext dbContext) : IProductReposit
     public async Task<bool> DeleteAsync(int id)
     {
         var product = await dbContext.Products.FirstOrDefaultAsync(x => x.Id == id);
+        var imagePath = Path.Combine(webHostEnvironment.WebRootPath, product.ImageUrl.TrimStart('/'));
+
+        if (File.Exists(imagePath))
+        {
+            File.Delete(imagePath);
+        }
+
         if (product != null)
         {
             dbContext.Products.Remove(product);
