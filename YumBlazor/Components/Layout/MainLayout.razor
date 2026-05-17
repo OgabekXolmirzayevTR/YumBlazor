@@ -1,8 +1,20 @@
-﻿@inherits LayoutComponentBase
+﻿@using YumBlazor.Utility
+@inherits LayoutComponentBase
 
 <div class="page">
+    @*
+    <AuthorizeView>
+        Any authorized User
+    </AuthorizeView>
+    <AuthorizeView Roles="@SD.Role_Admin">
+        ADMIN
+    </AuthorizeView>
+    <AuthorizeView Roles="@SD.Role_Customer">
+        CUSTOMER
+    </AuthorizeView>
+    *@
     <div class="sidebar">
-        <NavMenu />
+        <NavMenu/>
     </div>
 
     <main>
