@@ -153,7 +153,7 @@ else
 
         if (!authenticated)
         {
-            _NavigationManager.NavigateTo("account/login");
+            _NavigationManager.NavigateTo("Account/Login", forceLoad: true);
         }
         else
         {
