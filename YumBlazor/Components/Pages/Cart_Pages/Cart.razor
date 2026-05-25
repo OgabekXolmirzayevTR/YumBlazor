@@ -59,7 +59,6 @@ else
                                         </button>
                                     </div>
                                 </div>
-
                             </div>
                         </div>
                     }
@@ -151,7 +150,7 @@ else
         
         foreach (var cart in ShoppingCarts)
         {
-            OrderHeader.OrderTotal += (Convert.ToDouble(cart.Product.Price) * cart.Count);
+            OrderHeader.OrderTotal += Convert.ToDouble(cart.Product.Price) * cart.Count;
             TotalItems += cart.Count;
         }
 
