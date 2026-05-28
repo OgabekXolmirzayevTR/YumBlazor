@@ -4,6 +4,8 @@
 @using YumBlazor.Utility
 @inject AuthenticationStateProvider _AuthenticationStateProvider
 @inject IShoppingCartRepository _cartRepository
+@inject IOrderRepository _orderRepository
+@inject NavigationManager _navigationManager
 @attribute [Authorize]
 
 @if (IsProcessing)
@@ -148,7 +150,7 @@ else
         ShoppingCarts = await _cartRepository.GetAllAsync(OrderHeader.UserId);
         OrderHeader.OrderTotal = 0;
         TotalItems = 0;
-        
+
         foreach (var cart in ShoppingCarts)
         {
             OrderHeader.OrderTotal += Convert.ToDouble(cart.Product.Price) * cart.Count;
@@ -169,5 +171,11 @@ else
 
     private async Task ProcessOrderCreation()
     {
+        IsProcessing = true;
+        await Task.Yield();
+        OrderHeader.OrderDetails = SD.ConvertShoppingCartListToOrderDetail(ShoppingCarts.ToList());
+
+        await _orderRepository.CreateAsync(OrderHeader);
+        _navigationManager.NavigateTo($"/order/confirmation/{OrderHeader.Id}");
     }
 }
