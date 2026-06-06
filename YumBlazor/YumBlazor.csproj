@@ -13,6 +13,7 @@
 	  <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.12" />
 	  <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.12" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.12" />
+    <PackageReference Include="Radzen.Blazor" Version="5.0.2" />
   </ItemGroup>
 
   <ItemGroup>
