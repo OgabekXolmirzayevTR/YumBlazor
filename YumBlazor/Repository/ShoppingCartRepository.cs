@@ -48,4 +48,10 @@ public class ShoppingCartRepository(ApplicationDbContext dbContext) : IShoppingC
         dbContext.ShoppingCarts.RemoveRange(cartItems);
         return await dbContext.SaveChangesAsync() > 0;
     }
+
+    public async Task<int> GetTotalCartCartCountAsync(string? userId)
+    {
+        var cartItems = await dbContext.ShoppingCarts.Where(u => u.UserId == userId).SumAsync(item => item.Count);
+        return cartItems;
+    }
 }
