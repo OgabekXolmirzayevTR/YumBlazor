@@ -292,8 +292,14 @@ namespace YumBlazor.Data.Migrations
                     b.Property<double>("OrderTotal")
                         .HasColumnType("REAL");
 
+                    b.Property<string>("PaymentIntentId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SessionId")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Status")

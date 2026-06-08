@@ -11,6 +11,7 @@ public static class SD
     public static string StatusReadyForPickUp = "ReadyForPickUp";
     public static string StatusCompleted = "Completed";
     public static string StatusCancelled = "Cancelled";
+    public static string StatusApproved = "Approved";
 
     public static List<OrderDetail> ConvertShoppingCartListToOrderDetail(List<ShoppingCart> shoppingCarts)
     {
