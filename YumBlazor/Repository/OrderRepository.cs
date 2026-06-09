@@ -26,12 +26,21 @@ public class OrderRepository(ApplicationDbContext dbContext) : IOrderRepository
         return await dbContext.OrderHeaders.Include(u => u.OrderDetails).FirstOrDefaultAsync(u => u.Id == id);
     }
 
-    public async Task<OrderHeader> UpdateStatusAsync(int orderId, string status)
+    public async Task<OrderHeader> GetOrderBySessionIdAsync(string sessionId)
+    {
+        return await dbContext.OrderHeaders.FirstOrDefaultAsync(u => u.SessionId == sessionId);
+    }
+
+    public async Task<OrderHeader> UpdateStatusAsync(int orderId, string status, string paymentIntentId)
     {
         var orderHeader = dbContext.OrderHeaders.FirstOrDefault(u => u.Id == orderId);
         if (orderHeader != null)
         {
             orderHeader.Status = status;
+            if (!string.IsNullOrEmpty(paymentIntentId))
+            {
+                orderHeader.PaymentIntentId = paymentIntentId;
+            }
             await dbContext.SaveChangesAsync();
         }
 
