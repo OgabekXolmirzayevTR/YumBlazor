@@ -306,3 +306,61 @@ body {
     color: #198754;
     border-bottom-color: #198754;
 }
+
+/* ---------- Footer (matches the dark navbar) ---------- */
+/* Keep the footer at the bottom even on short pages. */
+main {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.yb-body {
+    flex: 1 0 auto;
+    padding-bottom: 3rem;
+}
+
+.yb-footer {
+    background-color: #212529;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.95rem;
+}
+
+.yb-footer a {
+    color: rgba(255, 255, 255, 0.75);
+    text-decoration: none;
+    transition: color 0.15s;
+}
+
+.yb-footer a:hover {
+    color: #20c997;
+}
+
+.yb-footer .yb-footer-brand {
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.yb-footer-heading {
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.8rem;
+    margin-bottom: 0.9rem;
+}
+
+.yb-footer li {
+    margin-bottom: 0.45rem;
+}
+
+.yb-footer-muted {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.yb-footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.85rem;
+}
