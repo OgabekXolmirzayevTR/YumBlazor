@@ -160,6 +160,11 @@ else
         else
         {
             var userId = user.FindFirst(u => u.Type.Contains("nameidentifier"))?.Value;
+            if (string.IsNullOrEmpty(userId))
+            {
+                _NavigationManager.NavigateTo("Account/Login", forceLoad: true);
+                return;
+            }
             var result = await 
                 _cartRepository.UpdateCartAsync(userId, product.Id, 1);
 

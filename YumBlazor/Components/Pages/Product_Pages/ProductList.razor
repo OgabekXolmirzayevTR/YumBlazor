@@ -110,9 +110,9 @@ else
         {
             var result = await ProductRepository.DeleteAsync(DeleteProductId);
             if (result)
-                JSRuntime.ToastrSuccess("Product deleted successfully");
+                await JSRuntime.ToastrSuccess("Product deleted successfully");
             else
-                JSRuntime.ToastrError("Error encountered while deleting");
+                await JSRuntime.ToastrError("Error encountered while deleting");
 
             await LoadProducts();
         }

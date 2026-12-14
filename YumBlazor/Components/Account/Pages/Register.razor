@@ -83,12 +83,13 @@
 
     protected override async Task OnInitializedAsync()
     {
+        Input ??= new();
         canAssignAdmin = HttpContext.User.IsInRole(SD.Role_Admin)
                          || (await UserManager.GetUsersInRoleAsync(SD.Role_Admin)).Count == 0;
     }
 
     [SupplyParameterFromForm]
-    private InputModel Input { get; set; } = new();
+    private InputModel Input { get; set; } = default!;
 
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }

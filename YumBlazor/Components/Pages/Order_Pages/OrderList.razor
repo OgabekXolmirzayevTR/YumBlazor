@@ -59,7 +59,7 @@ else
     private string? UserId { get; set; }
 
     [CascadingParameter]
-    public Task<AuthenticationState> AuthenticationState { get; set; }
+    public Task<AuthenticationState>? AuthenticationState { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -81,7 +81,7 @@ else
         StateHasChanged();
 
         await CheckAuthorization();
-        @if (IsAdmin == true)
+        if (IsAdmin == true)
         {
             OrderHeaders = await _orderRepository.GetAllAsync();
         }

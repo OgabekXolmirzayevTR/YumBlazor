@@ -9,4 +9,5 @@ public interface ICategoryRepository
     public Task<bool> DeleteAsync(int id);
     public Task<Category> GetAsync(int id);
     public Task<IEnumerable<Category>> GetAllAsync();
+    public Task<int> GetProductCountAsync(int categoryId);
 }

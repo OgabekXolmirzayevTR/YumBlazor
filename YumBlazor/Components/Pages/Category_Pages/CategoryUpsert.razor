@@ -56,7 +56,12 @@ else
     public int Id { get; set; }
 
     [SupplyParameterFromForm]
-    private Category Category { get; set; } = new();
+    private Category Category { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        Category ??= new();
+    }
 
     private bool IsProcessing { get; set; } = true;
 

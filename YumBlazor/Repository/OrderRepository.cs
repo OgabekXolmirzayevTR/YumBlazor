@@ -21,19 +21,19 @@ public class OrderRepository(ApplicationDbContext dbContext) : IOrderRepository
             : await dbContext.OrderHeaders.ToListAsync();
     }
 
-    public async Task<OrderHeader> GetAsync(int id)
+    public async Task<OrderHeader?> GetAsync(int id)
     {
         return await dbContext.OrderHeaders.Include(u => u.OrderDetails).FirstOrDefaultAsync(u => u.Id == id);
     }
 
-    public async Task<OrderHeader> GetOrderBySessionIdAsync(string sessionId)
+    public async Task<OrderHeader?> GetOrderBySessionIdAsync(string sessionId)
     {
         return await dbContext.OrderHeaders.FirstOrDefaultAsync(u => u.SessionId == sessionId);
     }
 
-    public async Task<OrderHeader> UpdateStatusAsync(int orderId, string status, string paymentIntentId)
+    public async Task<OrderHeader?> UpdateStatusAsync(int orderId, string status, string paymentIntentId)
     {
-        var orderHeader = dbContext.OrderHeaders.FirstOrDefault(u => u.Id == orderId);
+        var orderHeader = await dbContext.OrderHeaders.FirstOrDefaultAsync(u => u.Id == orderId);
         if (orderHeader != null)
         {
             orderHeader.Status = status;
