@@ -15,7 +15,14 @@
             <NavBar></NavBar>
         }
 
-        @Body
+        <div class="yb-body">
+            @Body
+        </div>
+
+        @if (_navBarVisible)
+        {
+            <Footer />
+        }
     </main>
 </div>
 

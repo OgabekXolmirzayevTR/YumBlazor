@@ -4,10 +4,10 @@
 @inject IShoppingCartRepository _shoppingCartRepository
 @implements IDisposable
 
-<nav class="navbar navbar-expand-md navbar-dark bg-dark pb-3 pt-3">
+<nav class="navbar navbar-expand-md navbar-dark bg-dark yb-navbar py-2">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">
-            <img src="/images/Logo.png" alt="Bootstrap" width="30" height="24">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold" href="">
+            <img src="/images/Logo.png" alt="YumBlazor logo" width="30" height="24">
             YumBlazor
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse"
@@ -15,37 +15,39 @@
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarCollapse">
-            <ul class="navbar-nav me-auto mb-2 mb-md-0">
-                <li class="nav-item mx-2">
+            <ul class="navbar-nav me-auto mb-2 mb-md-0 gap-md-1">
+                <li class="nav-item">
                     <NavLink class="nav-link" href="/" Match="NavLinkMatch.All">
                         <span class="bi bi-house-door" aria-hidden="true"></span> Home
                     </NavLink>
                 </li>
-                <li class="nav-item mx-2">
+                <li class="nav-item">
                     <NavLink class="nav-link" href="/cart">
-                        <span class="bi bi-cart3" aria-hidden="true"></span> Cart (@_sharedstateService.TotalCartCount)
+                        <span class="bi bi-cart3" aria-hidden="true"></span> Cart
+                        <span class="badge rounded-pill yb-cart-badge @(_sharedstateService.TotalCartCount > 0 ? "has-items" : "")">@_sharedstateService.TotalCartCount</span>
                     </NavLink>
                 </li>
-                <li class="nav-item mx-2">
+                <li class="nav-item">
                     <NavLink class="nav-link" href="/order/list">
                         <span class="bi bi-card-list" aria-hidden="true"></span> Order List
                     </NavLink>
                 </li>
             </ul>
-            <ul class="d-flex navbar-nav mb-2 mb-md-0">
+            <ul class="navbar-nav align-items-md-center gap-2 mb-2 mb-md-0">
                 <AuthorizeView>
                     <Authorized>
                         <li class="nav-item">
-                            <NavLink class="nav-link p-2" href="Account/Manage">
-                                Welcome, @context?.User?.Identity?.Name
+                            <NavLink class="nav-link yb-user" href="Account/Manage" title="@context?.User?.Identity?.Name">
+                                <span class="bi bi-person-circle" aria-hidden="true"></span>
+                                <span class="yb-user-name">@context?.User?.Identity?.Name</span>
                             </NavLink>
                         </li>
                         <li class="nav-item">
-                            <form action="Account/Logout" method="post">
+                            <form action="Account/Logout" method="post" class="m-0">
                                 <AntiforgeryToken />
                                 <input type="hidden" name="ReturnUrl" value="" />
-                                <button type="submit" class="nav-link btn btn-success">
-                                    <span class="bi bi-arrow-bar-left-nav-menu" aria-hidden="true"></span> Logout
+                                <button type="submit" class="btn btn-sm btn-outline-light yb-nav-btn">
+                                    <span class="bi bi-box-arrow-right" aria-hidden="true"></span> Logout
                                 </button>
                             </form>
                         </li>
@@ -53,12 +55,12 @@
                     <NotAuthorized>
                         <li class="nav-item">
                             <NavLink class="nav-link" href="Account/Register">
-                                <span class="bi bi-person-nav-menu" aria-hidden="true"></span> Register
+                                <span class="bi bi-person-plus" aria-hidden="true"></span> Register
                             </NavLink>
                         </li>
                         <li class="nav-item">
-                            <NavLink class="nav-link btn btn-success" href="Account/Login">
-                                <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span> Login
+                            <NavLink class="btn btn-sm btn-success yb-nav-btn" href="Account/Login">
+                                <span class="bi bi-box-arrow-in-right" aria-hidden="true"></span> Login
                             </NavLink>
                         </li>
                     </NotAuthorized>

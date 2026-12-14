@@ -1,0 +1,41 @@
+@* Shop footer. Author and contact details live in @code below. *@
+
+<footer class="yb-footer">
+    <div class="container-fluid px-4 py-5">
+        <div class="row g-4">
+            <div class="col-12 col-md-5">
+                <a class="yb-footer-brand d-flex align-items-center gap-2 mb-2" href="">
+                    <img src="/images/Logo.png" alt="YumBlazor logo" width="30" height="24">
+                    YumBlazor
+                </a>
+                <p class="yb-footer-muted mb-0">@Tagline</p>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-3">
+                <h6 class="yb-footer-heading">Menu</h6>
+                <ul class="list-unstyled mb-0">
+                    <li><a href="">Home</a></li>
+                    <li><a href="cart">Cart</a></li>
+                    <li><a href="order/list">Order List</a></li>
+                </ul>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-4">
+                <h6 class="yb-footer-heading">Contact</h6>
+                <ul class="list-unstyled yb-footer-muted mb-0">
+                    <li><i class="bi bi-person me-2"></i>@AuthorName</li>
+                    <li><i class="bi bi-envelope me-2"></i><a href="mailto:@Email">@Email</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="yb-footer-bottom text-center py-3 px-3">
+        &copy; @DateTime.Now.Year YumBlazor. University diploma project by @AuthorName.
+    </div>
+</footer>
+
+@code {
+    private const string Tagline = "Fresh food and bakery, made with love every day.";
+    private const string AuthorName = "Xolmirzayev Og'abek Kamoliddin o'g'li";
+    private const string Email = "ogabekxuz@gmail.com";
+}
