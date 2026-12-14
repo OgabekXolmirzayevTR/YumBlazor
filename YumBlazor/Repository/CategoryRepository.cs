@@ -29,6 +29,13 @@ public class CategoryRepository(ApplicationDbContext dbContext) : ICategoryRepos
 
     public async Task<bool> DeleteAsync(int id)
     {
+        // Products reference their category with cascade delete, so removing a category
+        // that still has products would silently delete those products too.
+        if (await GetProductCountAsync(id) > 0)
+        {
+            return false;
+        }
+
         var category = await dbContext.Categories.FirstOrDefaultAsync(x => x.Id == id);
         if (category != null)
         {
@@ -47,5 +54,10 @@ public class CategoryRepository(ApplicationDbContext dbContext) : ICategoryRepos
     public async Task<IEnumerable<Category>> GetAllAsync()
     {
         return await dbContext.Categories.ToListAsync();
+    }
+
+    public async Task<int> GetProductCountAsync(int categoryId)
+    {
+        return await dbContext.Products.CountAsync(p => p.CategoryId == categoryId);
     }
 }

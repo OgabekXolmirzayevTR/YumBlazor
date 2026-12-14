@@ -1,0 +1,144 @@
+@page "/dashboard"
+@using Microsoft.AspNetCore.Authorization
+@using YumBlazor.Utility
+@attribute [Authorize(Roles = SD.Role_Admin)]
+@inject IOrderRepository OrderRepository
+@inject IProductRepository ProductRepository
+@inject ICategoryRepository CategoryRepository
+
+<PageTitle>Dashboard · YumBlazor</PageTitle>
+
+@if (IsLoading)
+{
+    <LoadingSpinner />
+}
+else
+{
+    <div class="card shadow border-0 m-4">
+        <div class="card-header bg-black bg-gradient ml-0 py-3">
+            <h2 class="text-white text-center py-2 m-0">Dashboard</h2>
+        </div>
+        <div class="card-body p-4">
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-3">
+                    <div class="border rounded-3 p-3 h-100">
+                        <div class="text-muted small"><i class="bi bi-cash-stack me-1"></i> Revenue (paid orders)</div>
+                        <div class="fs-3 fw-bold text-success">@Revenue.ToString("C", CultureInfo.GetCultureInfo("en-us"))</div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="border rounded-3 p-3 h-100">
+                        <div class="text-muted small"><i class="bi bi-receipt me-1"></i> Paid orders</div>
+                        <div class="fs-3 fw-bold">@PaidOrders</div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="border rounded-3 p-3 h-100">
+                        <div class="text-muted small"><i class="bi bi-hourglass-split me-1"></i> To prepare</div>
+                        <div class="fs-3 fw-bold text-primary">@ToPrepare</div>
+                        <div class="small text-muted">Approved, waiting for pickup prep</div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="border rounded-3 p-3 h-100">
+                        <div class="text-muted small"><i class="bi bi-basket2 me-1"></i> Menu</div>
+                        <div class="fs-3 fw-bold">@ProductCount <span class="fs-6 fw-normal text-muted">products</span></div>
+                        <div class="small text-muted">in @CategoryCount categories</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-lg-5">
+                    <h6 class="text-uppercase text-muted small fw-semibold mb-3">Orders by status</h6>
+                    <table class="table table-sm align-middle">
+                        <tbody>
+                            @foreach (var (status, count) in StatusCounts)
+                            {
+                                <tr>
+                                    <td><StatusBadge Status="@status" /></td>
+                                    <td class="text-end fw-semibold">@count</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col-12 col-lg-7">
+                    <h6 class="text-uppercase text-muted small fw-semibold mb-3">Top products (paid orders)</h6>
+                    @if (TopProducts.Any())
+                    {
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr class="small text-muted">
+                                    <th class="fw-normal">Product</th>
+                                    <th class="fw-normal text-center">Sold</th>
+                                    <th class="fw-normal text-end">Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in TopProducts)
+                                {
+                                    <tr>
+                                        <td>@item.Name</td>
+                                        <td class="text-center">@item.Quantity</td>
+                                        <td class="text-end">@item.Revenue.ToString("C", CultureInfo.GetCultureInfo("en-us"))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No paid orders yet.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private static readonly string[] PaidStatuses = [SD.StatusApproved, SD.StatusReadyForPickUp, SD.StatusCompleted];
+    private static readonly string[] AllStatuses = [SD.StatusPending, SD.StatusApproved, SD.StatusReadyForPickUp, SD.StatusCompleted, SD.StatusCancelled];
+
+    private bool IsLoading { get; set; } = true;
+    private double Revenue { get; set; }
+    private int PaidOrders { get; set; }
+    private int ToPrepare { get; set; }
+    private int ProductCount { get; set; }
+    private int CategoryCount { get; set; }
+    private List<(string Status, int Count)> StatusCounts { get; set; } = [];
+    private List<(string Name, int Quantity, double Revenue)> TopProducts { get; set; } = [];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await LoadStats();
+            IsLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadStats()
+    {
+        var orders = (await OrderRepository.GetAllAsync()).ToList();
+        var paid = orders.Where(o => PaidStatuses.Contains(o.Status)).ToList();
+
+        Revenue = paid.Sum(o => o.OrderTotal);
+        PaidOrders = paid.Count;
+        ToPrepare = orders.Count(o => o.Status == SD.StatusApproved);
+        StatusCounts = AllStatuses.Select(s => (s, orders.Count(o => o.Status == s))).ToList();
+
+        ProductCount = (await ProductRepository.GetAllAsync()).Count();
+        CategoryCount = (await CategoryRepository.GetAllAsync()).Count();
+
+        TopProducts = (await OrderRepository.GetAllDetailsAsync())
+            .Where(d => PaidStatuses.Contains(d.OrderHeader.Status))
+            .GroupBy(d => d.ProductName)
+            .Select(g => (g.Key, g.Sum(d => d.Count), g.Sum(d => d.Price * d.Count)))
+            .OrderByDescending(x => x.Item2)
+            .Take(5)
+            .ToList();
+    }
+}

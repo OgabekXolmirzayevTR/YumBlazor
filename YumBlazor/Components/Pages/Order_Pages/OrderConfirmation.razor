@@ -10,11 +10,11 @@
 @inject AuthenticationStateProvider _authenticationStateProvider
 @inject ILogger<OrderConfirmation> _logger
 
+<PageTitle>Order confirmed · YumBlazor</PageTitle>
+
 @if (IsProcessing)
 {
-    <div class="position-absolute w-100 vh-100 d-flex flex-column align-items-center bg-white justify-content-center">
-        <img src="/images/loading.gif" alt="loading" />
-    </div>
+    <LoadingSpinner />
 }
 else if (orderHeader is null)
 {
@@ -34,13 +34,21 @@ else if (orderHeader.Status == SD.StatusPending || orderHeader.Status == SD.Stat
 }
 else
 {
-    <div class="text-center">
-        <h1 class="pt-4 text-success">You are one step closer to delicious food!</h1>
-        <p>Your order is confirmed! Please note your order ID for any questions. </p>
-        <p>Order ID: <b>@orderHeader.Id</b></p>
-        <hr />
-        <img src="/images/lawn_leaf.jpg" width="40%" alt="" />
-        <hr />
+    <div class="container my-5" style="max-width: 720px;">
+        <div class="card shadow-sm border-0 text-center overflow-hidden">
+            <img src="/images/lawn_leaf.jpg" class="w-100" style="max-height: 220px; object-fit: cover;" alt="" />
+            <div class="card-body p-4">
+                <i class="bi bi-check-circle-fill text-success display-4"></i>
+                <h2 class="text-success mt-2">You are one step closer to delicious food!</h2>
+                <p class="text-muted mb-3">Your order is confirmed. Please note your order ID for any questions.</p>
+                <p class="fs-5 mb-4">Order ID: <b>#@orderHeader.Id</b></p>
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <a href="@($"order/details/{orderHeader.Id}")" class="btn btn-success"><i class="bi bi-receipt"></i> View order</a>
+                    <a href="order/list" class="btn btn-outline-secondary">My orders</a>
+                    <a href="" class="btn btn-outline-secondary">Back to menu</a>
+                </div>
+            </div>
+        </div>
     </div>
 }
 

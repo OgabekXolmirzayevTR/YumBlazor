@@ -7,11 +7,11 @@
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime
 
+<PageTitle>Edit category · YumBlazor</PageTitle>
+
 @if (IsProcessing)
 {
-    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
-        <img src="/images/loading.gif" alt="loading" />
-    </div>
+    <LoadingSpinner />
 }
 else
 {
@@ -56,7 +56,12 @@ else
     public int Id { get; set; }
 
     [SupplyParameterFromForm]
-    private Category Category { get; set; } = new();
+    private Category Category { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        Category ??= new();
+    }
 
     private bool IsProcessing { get; set; } = true;
 

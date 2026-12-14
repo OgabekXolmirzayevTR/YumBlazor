@@ -7,10 +7,10 @@ public class OrderDetail
     public int Id { get; set; }
 
     public int OrderHeaderId { get; set; }
-    public OrderHeader OrderHeader { get; set; }
+    public OrderHeader OrderHeader { get; set; } = null!;
 
     public int ProductId { get; set; }
-    public Product Product { get; set; }
+    public Product Product { get; set; } = null!;
 
     [Required]
     public int Count { get; set; }
@@ -19,5 +19,5 @@ public class OrderDetail
     public double Price { get; set; }
 
     [Required]
-    public string ProductName { get; set; }
+    public string ProductName { get; set; } = string.Empty;
 }

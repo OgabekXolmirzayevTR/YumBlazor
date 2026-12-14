@@ -2,7 +2,7 @@
 
 public class SharedStateService
 {
-    public event Action OnChange;
+    public event Action? OnChange;
     private int _totalCartCount;
 
     public int TotalCartCount

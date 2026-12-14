@@ -364,3 +364,40 @@ main {
     color: rgba(255, 255, 255, 0.5);
     font-size: 0.85rem;
 }
+
+/* Cart quantity buttons */
+.yb-qty-btn {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Login / Register card: fixed width on desktop, full width on phones */
+.yb-auth-card {
+    width: 100%;
+    max-width: 28rem;
+}
+
+/* Product card hover: lift slightly */
+.product-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.12) !important;
+}
+
+/* Product details modal */
+.yb-clickable {
+    cursor: pointer;
+}
+
+.yb-details-description * {
+    font-family: inherit !important;
+    font-size: inherit !important;
+    background: transparent !important;
+}

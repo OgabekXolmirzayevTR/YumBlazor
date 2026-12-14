@@ -6,7 +6,10 @@ using YumBlazor.Utility;
 
 namespace YumBlazor.Services;
 
-public class PaymentService(NavigationManager navigationManager, IOrderRepository orderRepository)
+public class PaymentService(
+    NavigationManager navigationManager,
+    IOrderRepository orderRepository,
+    IShoppingCartRepository shoppingCartRepository)
 {
     private readonly IOrderRepository _orderRepository = orderRepository;
 
@@ -45,19 +48,37 @@ public class PaymentService(NavigationManager navigationManager, IOrderRepositor
 
     public async Task<OrderHeader?> CheckPaymentStatusAndUpdateOrder(string sessionId)
     {
-        OrderHeader? orderHeader = await _orderRepository.GetOrderBySessionIdAsync(sessionId);
-        if (orderHeader is null)
-        {
-            return null;
-        }
-
         var service = new SessionService();
         var session = await service.GetAsync(sessionId);
-        if (string.Equals(session.PaymentStatus, "paid", StringComparison.OrdinalIgnoreCase)
-            && orderHeader.Status == SD.StatusPending)
+        return await ApplyCheckoutSessionAsync(session);
+    }
+
+    /// <summary>
+    /// Moves the order that belongs to a Stripe Checkout session forward:
+    /// paid -> Approved (and the customer's cart is emptied), expired -> Cancelled.
+    /// Used by the confirmation page and by the Stripe webhook, so it is safe to call twice.
+    /// </summary>
+    public async Task<OrderHeader?> ApplyCheckoutSessionAsync(Session session)
+    {
+        var orderHeader = await _orderRepository.GetOrderBySessionIdAsync(session.Id);
+        if (orderHeader is null || orderHeader.Status != SD.StatusPending)
+        {
+            return orderHeader;
+        }
+
+        if (string.Equals(session.PaymentStatus, "paid", StringComparison.OrdinalIgnoreCase))
         {
             orderHeader = await _orderRepository.UpdateStatusAsync(orderHeader.Id, SD.StatusApproved, session.PaymentIntentId);
+            if (orderHeader is not null)
+            {
+                await shoppingCartRepository.ClearCartAsync(orderHeader.UserId);
+            }
         }
+        else if (string.Equals(session.Status, "expired", StringComparison.OrdinalIgnoreCase))
+        {
+            orderHeader = await _orderRepository.UpdateStatusAsync(orderHeader.Id, SD.StatusCancelled, string.Empty);
+        }
+
         return orderHeader;
     }
 }

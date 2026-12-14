@@ -19,9 +19,9 @@
 
 <PageTitle>Register</PageTitle>
 
-<div class="mt-5" style="height:100%">
+<div class="mt-5 px-3" style="height:100%">
     <div class="h-100 d-flex align-items-center justify-content-center">
-        <div class="card bg-light" style="min-width: 28rem;">
+        <div class="card bg-light shadow-sm border-0 yb-auth-card">
             <div class="card-body">
                 <h5 class="card-title text-center display-6">Sign Up</h5>
                 <StatusMessage Message="@Message" />
@@ -55,7 +55,7 @@
                             <label for="role">Select Role</label>
                         </div>
                     }
-                    <button type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
+                    <button type="submit" class="w-100 btn btn-lg btn-success">Register</button>
                 </EditForm>
 
                 <br />
@@ -64,7 +64,7 @@
                 <hr />
                 <p class="text-center mt-2">
                     <small class="text-muted text-center">
-                        Already have an account yet?
+                        Already have an account?
                         <a href="Account/Login">Sign In </a>
                     </small>
                 </p>
@@ -83,12 +83,13 @@
 
     protected override async Task OnInitializedAsync()
     {
+        Input ??= new();
         canAssignAdmin = HttpContext.User.IsInRole(SD.Role_Admin)
                          || (await UserManager.GetUsersInRoleAsync(SD.Role_Admin)).Count == 0;
     }
 
     [SupplyParameterFromForm]
-    private InputModel Input { get; set; } = new();
+    private InputModel Input { get; set; } = default!;
 
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }

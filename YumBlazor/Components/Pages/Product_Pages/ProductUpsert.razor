@@ -9,11 +9,11 @@
 @inject IJSRuntime JSRuntime
 @inject  IWebHostEnvironment WebHostEnvironment
 
+<PageTitle>Edit product · YumBlazor</PageTitle>
+
 @if (IsProcessing)
 {
-    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
-        <img src="/images/loading.gif" alt="loading" />
-    </div>
+    <LoadingSpinner />
 }
 else
 {
@@ -65,7 +65,8 @@ else
                         @if (Product.ImageUrl == null)
                         {
                             <InputFile OnChange="LoadFiles" class="form-control  pb-3" id="customFile"
-                                       accept="image/x-png,image/jpeg"></InputFile>
+                                       accept=".png,.jpg,.jpeg,.webp"></InputFile>
+                            <div class="form-text">PNG, JPG or WEBP, up to 2 MB.</div>
                             <label for="customFile">Upload Image</label>
                         }
 
@@ -104,7 +105,7 @@ else
     public int Id { get; set; }
 
     [SupplyParameterFromForm]
-    private Product Product { get; set; } = new();
+    private Product Product { get; set; } = default!;
 
     private IEnumerable<Category> Categories = new List<Category>();
 
@@ -113,6 +114,7 @@ else
 
     protected override Task OnInitializedAsync()
     {
+        Product ??= new();
         DirectoryPath = Path.Combine(WebHostEnvironment.WebRootPath, "images", "product");
         return base.OnInitializedAsync();
     }
@@ -158,14 +160,32 @@ else
         NavigationManager.NavigateTo("product");
     }
 
+    private const long MaxImageSize = 2 * 1024 * 1024; // 2 MB
+    private static readonly string[] AllowedImageExtensions = [".png", ".jpg", ".jpeg", ".webp"];
+    private static readonly string[] AllowedImageContentTypes = ["image/png", "image/jpeg", "image/webp"];
+
     private async Task LoadFiles(InputFileChangeEventArgs e)
     {
-        IsProcessing = true;
-
         var file = e.File;
         System.IO.FileInfo fileInfo = new(file.Name);
-        var newFileName = $"{Guid.NewGuid()}{fileInfo.Extension}"; // Extension already includes the dot
+        var extension = fileInfo.Extension.ToLowerInvariant();
 
+        if (!AllowedImageExtensions.Contains(extension) || !AllowedImageContentTypes.Contains(file.ContentType))
+        {
+            await JSRuntime.ToastrError("Only PNG, JPG or WEBP images are allowed.");
+            return;
+        }
+
+        if (file.Size > MaxImageSize)
+        {
+            await JSRuntime.ToastrError("Image is too large. Maximum size is 2 MB.");
+            return;
+        }
+
+        IsProcessing = true;
+        var newFileName = $"{Guid.NewGuid()}{extension}"; // Extension already includes the dot
+
+        DirectoryPath ??= Path.Combine(WebHostEnvironment.WebRootPath, "images", "product");
         if (!Directory.Exists(DirectoryPath))
         {
             Directory.CreateDirectory(DirectoryPath);
@@ -173,7 +193,7 @@ else
 
         var path = Path.Combine(DirectoryPath, newFileName);
         await using var fileStream = new FileStream(path, FileMode.Create);
-        await file.OpenReadStream(file.Size).CopyToAsync(fileStream);
+        await file.OpenReadStream(MaxImageSize).CopyToAsync(fileStream);
 
         Product.ImageUrl = $"/images/product/{newFileName}";
 

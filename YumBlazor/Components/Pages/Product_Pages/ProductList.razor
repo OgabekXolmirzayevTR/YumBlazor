@@ -5,6 +5,8 @@
 @inject IProductRepository ProductRepository
 @inject IJSRuntime JSRuntime
 
+<PageTitle>Products · YumBlazor</PageTitle>
+
 <BsModal
     OnModalConfirmation="ConfirmDelete_Click"
     ButtonBootstrapStyle="btn-danger"
@@ -14,9 +16,7 @@
 
 @if (IsLoading)
 {
-    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
-        <img src="images/loading.gif" alt="loading">
-    </div>
+    <LoadingSpinner />
 }
 else
 {
@@ -38,9 +38,10 @@ else
             </div>
             @if (Products.Any())
             {
-                <table class="table table-bordered table-striped">
+                <table class="table table-bordered table-striped align-middle">
                     <thead>
                         <tr>
+                            <th style="width: 72px;"></th>
                             <th>Name</th>
                             <th>Price</th>
                             <th>Special Tag</th>
@@ -53,16 +54,25 @@ else
                     {
                         <tr>
                             <td>
+                                <img src="@(string.IsNullOrEmpty(product.ImageUrl) ? "/images/default.png" : product.ImageUrl)"
+                                     alt="@product.Name" class="rounded" style="width: 56px; height: 42px; object-fit: cover;" />
+                            </td>
+                            <td>
                                 @product.Name
                             </td>
                             <td>@product.Price.ToString("C", CultureInfo.GetCultureInfo("en-us"))</td>
-                            <td><span class="badge text-bg-info">@product.SpecialTag</span></td>
-                            <td>@product.Category.Name</td>
                             <td>
-                                <a href="@($"product/update/{product.Id}")" class="btn btn-primary">
+                                @if (!string.IsNullOrEmpty(product.SpecialTag))
+                                {
+                                    <span class="badge text-bg-info">@product.SpecialTag</span>
+                                }
+                            </td>
+                            <td>@product.Category.Name</td>
+                            <td class="text-nowrap text-end">
+                                <a href="@($"product/update/{product.Id}")" class="btn btn-sm btn-primary">
                                     <i class="bi bi-pencil-square"></i> Edit
                                 </a>
-                                    <button class="btn btn-danger" @onclick="() => HandleDelete(product.Id)">
+                                <button class="btn btn-sm btn-danger" @onclick="() => HandleDelete(product.Id)">
                                     <i class="bi bi-trash3"></i> Delete
                                 </button>
                             </td>
@@ -110,9 +120,9 @@ else
         {
             var result = await ProductRepository.DeleteAsync(DeleteProductId);
             if (result)
-                JSRuntime.ToastrSuccess("Product deleted successfully");
+                await JSRuntime.ToastrSuccess("Product deleted successfully");
             else
-                JSRuntime.ToastrError("Error encountered while deleting");
+                await JSRuntime.ToastrError("Error encountered while deleting");
 
             await LoadProducts();
         }

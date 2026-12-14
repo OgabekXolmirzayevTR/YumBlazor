@@ -7,11 +7,11 @@ public static class SD
     public const string Role_Admin = "Admin";
     public const string Role_Customer = "Customer";
 
-    public static string StatusPending = "Pending";
-    public static string StatusReadyForPickUp = "ReadyForPickUp";
-    public static string StatusCompleted = "Completed";
-    public static string StatusCancelled = "Cancelled";
-    public static string StatusApproved = "Approved";
+    public const string StatusPending = "Pending";
+    public const string StatusReadyForPickUp = "ReadyForPickUp";
+    public const string StatusCompleted = "Completed";
+    public const string StatusCancelled = "Cancelled";
+    public const string StatusApproved = "Approved";
 
     public static List<OrderDetail> ConvertShoppingCartListToOrderDetail(List<ShoppingCart> shoppingCarts)
     {
