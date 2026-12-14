@@ -364,3 +364,13 @@ main {
     color: rgba(255, 255, 255, 0.5);
     font-size: 0.85rem;
 }
+
+/* Cart quantity buttons */
+.yb-qty-btn {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}

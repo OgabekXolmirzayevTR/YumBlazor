@@ -1,0 +1,20 @@
+@using YumBlazor.Utility
+
+<span class="badge rounded-pill @CssClass">@Label</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Status { get; set; } = string.Empty;
+
+    private string CssClass => Status switch
+    {
+        SD.StatusPending => "text-bg-warning",
+        SD.StatusApproved => "text-bg-primary",
+        SD.StatusReadyForPickUp => "text-bg-info",
+        SD.StatusCompleted => "text-bg-success",
+        SD.StatusCancelled => "text-bg-secondary",
+        _ => "text-bg-light"
+    };
+
+    private string Label => Status == SD.StatusReadyForPickUp ? "Ready for pickup" : Status;
+}

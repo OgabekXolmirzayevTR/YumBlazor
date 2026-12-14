@@ -33,34 +33,30 @@ else
                             <div class="card flex-row w-100">
                                 <img class="card-img-left" style="width: 120px; object-fit: cover;" alt="@cartItem.Product.Name" src="@(string.IsNullOrEmpty(cartItem.Product.ImageUrl) ? "/images/default.png" : cartItem.Product.ImageUrl)">
                                 <div class="card-body">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <h4 class="">
-                                            @cartItem.Product.Name
-                                        </h4>
-                                        <h4>
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <h5 class="mb-1">@cartItem.Product.Name</h5>
+                                        <span class="text-muted text-nowrap">
                                             @cartItem.Product.Price.ToString("C", CultureInfo.GetCultureInfo("en-us"))
-                                        </h4>
+                                        </span>
                                     </div>
-                                    <div class="flex-fill">
-                                        <h4 class="text-danger">
-                                            @((cartItem.Product.Price * cartItem.Count).ToString("C", CultureInfo.GetCultureInfo("en-us")))
-                                        </h4>
+                                    <div class="text-danger fs-5 fw-semibold mb-2">
+                                        @((cartItem.Product.Price * cartItem.Count).ToString("C", CultureInfo.GetCultureInfo("en-us")))
                                     </div>
                                     <div class="d-flex justify-content-between align-items-center">
-                                        <div class="d-flex justify-content-between g-0">
-                                            <span @onclick="() => UpdateCartItem(cartItem.ProductId, -1)">
-                                                <i class="bi bi-dash-circle-fill btn text-secondary"></i>
-                                            </span>
-                                            <span class="ml-1 me-1">
-                                                <b class="lead">@cartItem.Count</b>
-                                            </span>
-                                            <span @onclick="() => UpdateCartItem(cartItem.ProductId, 1)">
-                                                <i class="bi bi-plus-circle-fill btn text-secondary"></i>
-                                            </span>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm rounded-circle yb-qty-btn"
+                                                    aria-label="Decrease quantity" @onclick="() => UpdateCartItem(cartItem.ProductId, -1)">
+                                                <i class="bi bi-dash-lg"></i>
+                                            </button>
+                                            <b class="lead mx-1">@cartItem.Count</b>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm rounded-circle yb-qty-btn"
+                                                    aria-label="Increase quantity" @onclick="() => UpdateCartItem(cartItem.ProductId, 1)">
+                                                <i class="bi bi-plus-lg"></i>
+                                            </button>
                                         </div>
-                                        <button class="btn btn-danger"
+                                        <button type="button" class="btn btn-outline-danger btn-sm"
                                                 @onclick="() => UpdateCartItem(cartItem.ProductId, -100000)">
-                                            Remove
+                                            <i class="bi bi-trash3"></i> Remove
                                         </button>
                                     </div>
                                 </div>
@@ -77,35 +73,37 @@ else
                     <EditForm Model="OrderHeader" FormName="CartForm" OnValidSubmit="ProcessOrderCreation">
                         <DataAnnotationsValidator/>
                         <div class="card-body">
-                            <div class="form-group">
-                                <label>Name</label>
+                            <div class="mb-3">
+                                <label class="form-label">Name</label>
                                 <InputText @bind-Value="OrderHeader.Name" type="text" class="form-control"/>
                                 <ValidationMessage For="@(() => OrderHeader.Name)"/>
                             </div>
-                            <div class="form-group">
-                                <label>Email</label>
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
                                 <InputText @bind-Value="OrderHeader.Email" type="email" class="form-control"/>
                                 <ValidationMessage For="@(() => OrderHeader.Email)"/>
                             </div>
-                            <div class="form-group">
-                                <label>Phone</label>
+                            <div class="mb-3">
+                                <label class="form-label">Phone</label>
                                 <InputText @bind-Value="OrderHeader.PhoneNumber" type="tel" class="form-control"/>
                                 <ValidationMessage For="@(() => OrderHeader.PhoneNumber)"/>
                             </div>
-                            <div class="card mt-4 bg-light">
+                            <div class="card mt-4 bg-light border-0">
                                 <div class="card-body">
-                                    <h4>
-                                        Grand Total: @OrderHeader.OrderTotal.ToString("C", CultureInfo.GetCultureInfo("en-us"))
-                                    </h4>
-                                    <h4>
-                                        No. of Items: @TotalItems
-                                    </h4>
+                                    <div class="d-flex justify-content-between text-muted mb-2">
+                                        <span>No. of Items</span>
+                                        <span>@TotalItems</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fs-5">Grand Total</span>
+                                        <span class="fs-3 fw-bold text-success">@OrderHeader.OrderTotal.ToString("C", CultureInfo.GetCultureInfo("en-us"))</span>
+                                    </div>
                                 </div>
                             </div>
+                            <button type="submit" class="btn btn-success btn-lg w-100 mt-4">
+                                <i class="bi bi-bag-check"></i> Looks Good? Place Order!
+                            </button>
                         </div>
-                        <button type="submit" class="btn btn-success m-4">
-                            Looks Good? Place Order!
-                        </button>
                     </EditForm>
                 </div>
             </div>
@@ -113,10 +111,11 @@ else
     }
     else
     {
-        <div class="p-4">
-            <div class="alert alert-warning">
-                Your cart is empty! Please add items to cart.
-            </div>
+        <div class="text-center text-muted py-5 px-3">
+            <i class="bi bi-cart-x display-3 d-block mb-3"></i>
+            <h4 class="text-dark">Your cart is empty</h4>
+            <p class="mb-4">Add some delicious items from the menu.</p>
+            <a href="" class="btn btn-success"><i class="bi bi-arrow-left"></i> Back to menu</a>
         </div>
     }
 }
