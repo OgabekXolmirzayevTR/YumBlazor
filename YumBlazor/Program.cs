@@ -85,4 +85,7 @@ app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
 
+// Stripe calls this after checkout (see Services/StripeWebhookEndpoint.cs).
+app.MapStripeWebhook();
+
 app.Run();
