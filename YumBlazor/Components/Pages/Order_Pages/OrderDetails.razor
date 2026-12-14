@@ -1,4 +1,7 @@
 ﻿@page "/order/details/{Id:int}"
+@using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
+@attribute [Authorize]
 @using YumBlazor.Utility
 @inject IJSRuntime _JS
 @inject AuthenticationStateProvider _AuthenticationStateProvider
@@ -7,6 +10,13 @@
 {
     <div class="position-absolute w-100 vh-100 d-flex flex-column align-items-center bg-white justify-content-center">
         <img src="/images/loading.gif" alt="loading" />
+    </div>
+}
+else if (OrderHeader is null)
+{
+    <div class="p-4">
+        <div class="alert alert-warning">Order not found.</div>
+        <a href="order/list" class="btn btn-secondary">Back to Orders</a>
     </div>
 }
 else
@@ -63,7 +73,7 @@ else
                     <div class="col-7 text-end">
                         @if (OrderHeader.Status != SD.StatusCancelled &&
                              OrderHeader.Status != SD.StatusCompleted &&
-                             _AuthenticationStateProvider.GetAuthenticationStateAsync().GetAwaiter().GetResult().User?.IsInRole(SD.Role_Admin) == true)
+                             IsAdmin)
                         {
                             <button class="btn btn-danger m-2 p-2" @onclick="() => UpdateStatus(SD.StatusCancelled)" style="width:150px;">Cancel Order</button>
                             @if (OrderHeader.Status == SD.StatusApproved)
@@ -87,11 +97,7 @@ else
     [Parameter]
     public int Id { get; set; }
     private OrderHeader? OrderHeader = null;
-
-    protected override async Task OnInitializedAsync()
-    {
-
-    }
+    private bool IsAdmin { get; set; }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -105,12 +111,25 @@ else
 
     private async Task LoadOrder()
     {
-        OrderHeader = await _orderRepository.GetAsync(Id);
+        var user = (await _AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+        IsAdmin = user.IsInRole(SD.Role_Admin);
+        var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        var order = await _orderRepository.GetAsync(Id);
+
+        // Customers may only see their own orders; admins see all.
+        OrderHeader = order is not null && (IsAdmin || order.UserId == userId) ? order : null;
     }
 
     private async Task UpdateStatus(string newStatus)
     {
+        if (!IsAdmin)
+        {
+            return;
+        }
+
         await _orderRepository.UpdateStatusAsync(Id, newStatus, "");
-        _JS?.ToastrSuccess("Status updated successfully to "+ newStatus);
+        await LoadOrder();
+        await _JS.ToastrSuccess("Status updated successfully to " + newStatus);
     }
 }

@@ -2,6 +2,7 @@
 @inject AuthenticationStateProvider _authStateProvider
 @inject SharedStateService _sharedstateService
 @inject IShoppingCartRepository _shoppingCartRepository
+@implements IDisposable
 
 <nav class="navbar navbar-expand-md navbar-dark bg-dark pb-3 pt-3">
     <div class="container-fluid">
@@ -68,10 +69,10 @@
 </nav>
 
 @code{
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         _sharedstateService.OnChange += OnSharedStateChange;
-        GetInitialCount();
+        await GetInitialCount();
     }
 
     private void OnSharedStateChange()
@@ -79,14 +80,14 @@
         InvokeAsync(StateHasChanged);
     }
 
-    public async Task GetInitialCount()
+    private async Task GetInitialCount()
     {
         var authState = await _authStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
+        var userId = authState.User.FindFirst(u => u.Type.Contains("nameidentifier"))?.Value;
 
-        _sharedstateService.TotalCartCount = 
-            await _shoppingCartRepository.GetTotalCartCartCountAsync(user?.FindFirst(u=>u.Type.Contains("nameidentifier"))?.Value);
-
+        _sharedstateService.TotalCartCount = string.IsNullOrEmpty(userId)
+            ? 0
+            : await _shoppingCartRepository.GetTotalCartCartCountAsync(userId);
     }
 
     public void Dispose()

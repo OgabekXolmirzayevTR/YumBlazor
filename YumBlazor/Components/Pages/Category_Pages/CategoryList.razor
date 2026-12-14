@@ -1,4 +1,7 @@
 ﻿@page "/category"
+@using Microsoft.AspNetCore.Authorization
+@using YumBlazor.Utility
+@attribute [Authorize(Roles = SD.Role_Admin)]
 @inject ICategoryRepository CategoryRepository
 @inject IJSRuntime JSRuntime
 

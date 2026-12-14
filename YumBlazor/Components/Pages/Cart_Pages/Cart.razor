@@ -31,7 +31,7 @@ else
                     {
                         <div class="d-flex p-2 m-2">
                             <div class="card flex-row w-100">
-                                <img class="card-img-left" style="width: 120px;" src="@(cartItem.Product.ImageUrl ?? "/images/default.png")">
+                                <img class="card-img-left" style="width: 120px; object-fit: cover;" alt="@cartItem.Product.Name" src="@(string.IsNullOrEmpty(cartItem.Product.ImageUrl) ? "/images/default.png" : cartItem.Product.ImageUrl)">
                                 <div class="card-body">
                                     <div class="d-flex justify-content-between align-items-center">
                                         <h4 class="">
@@ -84,12 +84,12 @@ else
                             </div>
                             <div class="form-group">
                                 <label>Email</label>
-                                <InputText @bind-Value="OrderHeader.Email" type="text" class="form-control"/>
+                                <InputText @bind-Value="OrderHeader.Email" type="email" class="form-control"/>
                                 <ValidationMessage For="@(() => OrderHeader.Email)"/>
                             </div>
                             <div class="form-group">
                                 <label>Phone</label>
-                                <InputText @bind-Value="OrderHeader.PhoneNumber" type="text" class="form-control"/>
+                                <InputText @bind-Value="OrderHeader.PhoneNumber" type="tel" class="form-control"/>
                                 <ValidationMessage For="@(() => OrderHeader.PhoneNumber)"/>
                             </div>
                             <div class="card mt-4 bg-light">

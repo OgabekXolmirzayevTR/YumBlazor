@@ -38,15 +38,17 @@ public class ProductRepository(
     public async Task<bool> DeleteAsync(int id)
     {
         var product = await dbContext.Products.FirstOrDefaultAsync(x => x.Id == id);
-        var imagePath = Path.Combine(webHostEnvironment.WebRootPath, product.ImageUrl.TrimStart('/'));
-
-        if (File.Exists(imagePath))
-        {
-            File.Delete(imagePath);
-        }
-
         if (product != null)
         {
+            if (!string.IsNullOrEmpty(product.ImageUrl))
+            {
+                var imagePath = Path.Combine(webHostEnvironment.WebRootPath, product.ImageUrl.TrimStart('/'));
+                if (File.Exists(imagePath))
+                {
+                    File.Delete(imagePath);
+                }
+            }
+
             dbContext.Products.Remove(product);
             return await dbContext.SaveChangesAsync() > 0;
         }

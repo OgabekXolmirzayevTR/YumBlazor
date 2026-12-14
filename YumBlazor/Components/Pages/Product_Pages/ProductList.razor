@@ -1,4 +1,7 @@
 ﻿@page "/product"
+@using Microsoft.AspNetCore.Authorization
+@using YumBlazor.Utility
+@attribute [Authorize(Roles = SD.Role_Admin)]
 @inject IProductRepository ProductRepository
 @inject IJSRuntime JSRuntime
 

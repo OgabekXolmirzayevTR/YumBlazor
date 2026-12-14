@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Components.Authorization;
+﻿using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Radzen;
@@ -22,17 +22,27 @@ builder.Services.AddScoped<IdentityUserAccessor>();
 builder.Services.AddScoped<IdentityRedirectManager>();
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
 
-builder.Services.AddAuthentication(options =>
+var authenticationBuilder = builder.Services.AddAuthentication(options =>
     {
         options.DefaultScheme = IdentityConstants.ApplicationScheme;
         options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
-    })
-    .AddFacebook(options =>
+    });
+
+// Facebook credentials come from configuration (user-secrets locally), never from source code:
+//   dotnet user-secrets set "Authentication:Facebook:AppId" "<id>"
+//   dotnet user-secrets set "Authentication:Facebook:AppSecret" "<secret>"
+var facebookAppId = builder.Configuration["Authentication:Facebook:AppId"];
+var facebookAppSecret = builder.Configuration["Authentication:Facebook:AppSecret"];
+if (!string.IsNullOrWhiteSpace(facebookAppId) && !string.IsNullOrWhiteSpace(facebookAppSecret))
+{
+    authenticationBuilder.AddFacebook(options =>
     {
-        options.AppId = "1538375417783932";
-        options.AppSecret = "49d5d0cebad48ac3d15616e49d254063";
-    })
-    .AddIdentityCookies();
+        options.AppId = facebookAppId;
+        options.AppSecret = facebookAppSecret;
+    });
+}
+
+authenticationBuilder.AddIdentityCookies();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
@@ -54,7 +64,8 @@ builder.Services.AddScoped<IShoppingCartRepository, ShoppingCartRepository>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 
 builder.Services.AddRadzenComponents();
-builder.Services.AddSingleton<SharedStateService>();
+// Scoped = one instance per user circuit. A singleton shared the cart badge between all users.
+builder.Services.AddScoped<SharedStateService>();
 builder.Services.AddScoped<PaymentService>();
 
 var app = builder.Build();
