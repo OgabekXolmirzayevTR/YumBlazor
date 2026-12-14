@@ -142,15 +142,18 @@ On the Stripe Checkout page use a test card:
 There is **no seeding code** in the project: no `HasData` for users and no startup initializer.
 Roles and users only exist because they are already stored in the committed `YumBlazor.db`.
 
-### Accounts in the committed database
+### Demo accounts
+
+The committed `YumBlazor.db` contains two ready-to-use accounts (emails already confirmed):
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `ogabekxuz@gmail.com` | not stored in the repo |
-| Customer | `ogabek_xolmirzayev@epam.com` | not stored in the repo |
+| Admin | `ogabekxuz@gmail.com` | `Admin123!` |
+| Customer | `ogabek_xolmirzayev@epam.com` | `Customer123!` |
 
-Identity only stores password **hashes**, so the passwords cannot be read from the database.
-If you don't know them, create a new account as shown below.
+Log in at `/Account/Login`. The admin sees the Category, Product and all-orders pages; the customer sees the menu, cart and their own orders.
+
+> These are demo passwords for a pet project. If you change them in the app, the new hash is saved in your local `YumBlazor.db`.
 
 ### Creating your own account
 
