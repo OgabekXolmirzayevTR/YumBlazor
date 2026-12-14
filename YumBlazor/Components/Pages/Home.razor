@@ -19,30 +19,27 @@
 else
 {
     <div class="container-fluid px-0 m-0 full-width">
-        <div class="jumbotron-custom">
-            <div class="m-auto d-flex align-items-center" style="width: 400px; height: 25vh;">
-
-                <div class="d-flex align-items-center" style="width: 100%;">
-                    <input type="text" class="form-control rounded-pill"
-                           @bind:event="oninput" @bind:get="_searchText" @bind:set="FilterProductByName"
-                           placeholder="Search for Food Items!"
-                           style="width: 100%; padding: 20px;">
-                    <span style="position: relative; left: -43px;"><i class="bi bi-search"></i></span>
-                </div>
+        <div class="jumbotron-custom d-flex flex-column align-items-center justify-content-center px-3">
+            <h1 class="yb-hero-title">What would you like to eat today?</h1>
+            <div class="yb-search">
+                <i class="bi bi-search yb-search-icon" aria-hidden="true"></i>
+                <input type="search" class="form-control rounded-pill"
+                       @bind:event="oninput" @bind:get="_searchText" @bind:set="FilterProductByName"
+                       placeholder="Search for Food Items!" aria-label="Search for food items">
             </div>
         </div>
         <div class="content px-4 m-2">
-            <ul class="nav nav-underline justify-content-center mb-2">
+            <ul class="nav yb-category-tabs flex-nowrap mb-2">
                 <li class="nav-item">
-                    <span class="nav-link @GetActiveTabClass(0)" href="#" style="cursor: pointer" @onclick="() => FilterProducts(0)">All</span>
+                    <button type="button" class="nav-link @GetActiveTabClass(0)" @onclick="() => FilterProducts(0)">All</button>
                 </li>
                 @foreach (var category in Categories)
                 {
                     <li class="nav-item">
-                        <span class="nav-link @GetActiveTabClass(category.Id)" href="#" style="cursor: pointer" 
-                              @onclick="()=>FilterProducts(category.Id)">
+                        <button type="button" class="nav-link @GetActiveTabClass(category.Id)"
+                                @onclick="() => FilterProducts(category.Id)">
                             @category.Name
-                        </span>
+                        </button>
                     </li>
                 }
             </ul>
