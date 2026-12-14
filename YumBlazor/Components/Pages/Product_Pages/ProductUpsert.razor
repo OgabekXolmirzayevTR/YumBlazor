@@ -9,11 +9,11 @@
 @inject IJSRuntime JSRuntime
 @inject  IWebHostEnvironment WebHostEnvironment
 
+<PageTitle>Edit product · YumBlazor</PageTitle>
+
 @if (IsProcessing)
 {
-    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
-        <img src="/images/loading.gif" alt="loading" />
-    </div>
+    <LoadingSpinner />
 }
 else
 {

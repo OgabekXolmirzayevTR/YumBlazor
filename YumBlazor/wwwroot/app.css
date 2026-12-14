@@ -374,3 +374,19 @@ main {
     align-items: center;
     justify-content: center;
 }
+
+/* Login / Register card: fixed width on desktop, full width on phones */
+.yb-auth-card {
+    width: 100%;
+    max-width: 28rem;
+}
+
+/* Product card hover: lift slightly */
+.product-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.12) !important;
+}

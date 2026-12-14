@@ -9,12 +9,10 @@
 @inject NavigationManager _NavigationManager
 @inject IShoppingCartRepository _cartRepository
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Menu · YumBlazor</PageTitle>
 @if (IsProcessing)
 {
-    <div class="position-absolute w-100 vh-100 d-flex flex-column align-items-center bg-white justify-content-center">
-        <img src="/images/loading.gif" alt="loading" />
-    </div>
+    <LoadingSpinner />
 }
 else
 {
