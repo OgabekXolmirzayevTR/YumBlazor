@@ -361,6 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
-# SQLite temporary files
+# SQLite runtime files
 *.db-shm
 *.db-wal
