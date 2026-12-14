@@ -21,6 +21,11 @@ public class OrderRepository(ApplicationDbContext dbContext) : IOrderRepository
             : await dbContext.OrderHeaders.ToListAsync();
     }
 
+    public async Task<IEnumerable<OrderDetail>> GetAllDetailsAsync()
+    {
+        return await dbContext.OrderDetails.Include(d => d.OrderHeader).ToListAsync();
+    }
+
     public async Task<OrderHeader?> GetAsync(int id)
     {
         return await dbContext.OrderHeaders.Include(u => u.OrderDetails).FirstOrDefaultAsync(u => u.Id == id);

@@ -65,12 +65,14 @@ else
                                     @prod.Price.ToString("C", CultureInfo.GetCultureInfo("en-us"))
                                 </div>
                             </div>
-                            <div class="product-image-wrapper mx-3 mt-3">
+                            <div class="product-image-wrapper mx-3 mt-3 yb-clickable" role="button" title="View details"
+                                 @onclick="() => _detailsProduct = prod">
                                 <img class="product-image" alt="@prod.Name"
                                      src="@(string.IsNullOrEmpty(prod.ImageUrl) ? "images/default.png" : prod.ImageUrl)" />
                             </div>
                             <div class="card-body d-flex flex-column">
-                                <h5 class="card-title text-center lead text-success">@prod.Name</h5>
+                                <h5 class="card-title text-center lead text-success yb-clickable" role="button"
+                                    @onclick="() => _detailsProduct = prod">@prod.Name</h5>
                                 <div class="card-text product-description mt-2 mark-up-string">@((MarkupString)(prod.Description ?? string.Empty))</div>
                                 <button type="button" class="btn btn-success w-100 mt-auto" @onclick="() => AddOrderItem(prod)">
                                     <i class="bi bi-cart3"></i> Add to cart
@@ -82,9 +84,58 @@ else
             </div>
         </div>
     </div>
+
+    @if (_detailsProduct is not null)
+    {
+        var p = _detailsProduct;
+        <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-label="@p.Name"
+             @onclick="CloseDetails">
+            <div class="modal-dialog modal-lg modal-dialog-centered" @onclick:stopPropagation="true">
+                <div class="modal-content border-0 overflow-hidden">
+                    <div class="row g-0">
+                        <div class="col-12 col-md-6">
+                            <img class="w-100 h-100" style="object-fit: cover; min-height: 280px;" alt="@p.Name"
+                                 src="@(string.IsNullOrEmpty(p.ImageUrl) ? "images/default.png" : p.ImageUrl)" />
+                        </div>
+                        <div class="col-12 col-md-6 d-flex flex-column p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge rounded-pill text-bg-light border text-muted">@p.Category?.Name</span>
+                                <button type="button" class="btn-close" aria-label="Close" @onclick="CloseDetails"></button>
+                            </div>
+                            <h4 class="text-success mb-1">@p.Name</h4>
+                            @if (!string.IsNullOrEmpty(p.SpecialTag))
+                            {
+                                <div class="mb-2">
+                                    <span class="badge rounded-pill text-bg-light border border-success text-success">
+                                        <i class="bi bi-star"></i> @p.SpecialTag
+                                    </span>
+                                </div>
+                            }
+                            <div class="text-danger fs-3 fw-semibold mb-3">@p.Price.ToString("C", CultureInfo.GetCultureInfo("en-us"))</div>
+                            <div class="text-muted small mark-up-string yb-details-description mb-4">@((MarkupString)(p.Description ?? string.Empty))</div>
+                            <button type="button" class="btn btn-success btn-lg w-100 mt-auto" @onclick="() => AddFromDetails(p)">
+                                <i class="bi bi-cart3"></i> Add to cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-backdrop fade show"></div>
+    }
 }
 
 @code {
+    private Product? _detailsProduct;
+
+    private void CloseDetails() => _detailsProduct = null;
+
+    private async Task AddFromDetails(Product product)
+    {
+        _detailsProduct = null;
+        await AddOrderItem(product);
+    }
+
     private IEnumerable<Product> Products = new List<Product>();
     private IEnumerable<Category> Categories = new List<Category>();
     private IEnumerable<Product> FilteredProducts = new List<Product>();
