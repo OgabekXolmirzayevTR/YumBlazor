@@ -1,5 +1,8 @@
 ﻿@page "/category/create"
 @page "/category/update/{id:int}"
+@using Microsoft.AspNetCore.Authorization
+@using YumBlazor.Utility
+@attribute [Authorize(Roles = SD.Role_Admin)]
 @inject ICategoryRepository CategoryRepository
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime

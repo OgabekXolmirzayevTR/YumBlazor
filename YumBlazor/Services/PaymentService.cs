@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Stripe.Checkout;
-using Stripe.Climate;
 using YumBlazor.Data;
 using YumBlazor.Repository.IRepository;
 using YumBlazor.Utility;
@@ -35,6 +34,7 @@ public class PaymentService(NavigationManager navigationManager, IOrderRepositor
             CancelUrl = $"{navigationManager.BaseUri}cart",
             LineItems = lineItems,
             Mode = "payment",
+            CustomerEmail = orderHeader.Email,
         };
 
         var service = new SessionService();
@@ -43,14 +43,20 @@ public class PaymentService(NavigationManager navigationManager, IOrderRepositor
         return session;
     }
 
-    public async Task<OrderHeader> CheckPaymentStatusAndUpdateOrder(string sessionId)
+    public async Task<OrderHeader?> CheckPaymentStatusAndUpdateOrder(string sessionId)
     {
-        OrderHeader orderHeader = await _orderRepository.GetOrderBySessionIdAsync(sessionId);
-        var service = new SessionService();
-        var session = service.Get(sessionId);
-        if (session.PaymentStatus.ToLower() == "paid")
+        OrderHeader? orderHeader = await _orderRepository.GetOrderBySessionIdAsync(sessionId);
+        if (orderHeader is null)
         {
-            await _orderRepository.UpdateStatusAsync(orderHeader.Id, SD.StatusApproved, session.PaymentIntentId);
+            return null;
+        }
+
+        var service = new SessionService();
+        var session = await service.GetAsync(sessionId);
+        if (string.Equals(session.PaymentStatus, "paid", StringComparison.OrdinalIgnoreCase)
+            && orderHeader.Status == SD.StatusPending)
+        {
+            orderHeader = await _orderRepository.UpdateStatusAsync(orderHeader.Id, SD.StatusApproved, session.PaymentIntentId);
         }
         return orderHeader;
     }

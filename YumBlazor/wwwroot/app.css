@@ -141,3 +141,44 @@ span.nav-link.active {
 .mark-up-string * {
     background: transparent !important;
 }
+/* Radzen's base theme paints a decorative gradient on <body>; keep the shop on a plain background. */
+body {
+    background: #fff !important;
+}
+
+/* Home page product grid: every card has the same image box and height,
+   so portrait photos no longer stretch one card (and leave gaps beside it). */
+.product-card {
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+.product-image-wrapper {
+    aspect-ratio: 4 / 3;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background: #f8f9fa;
+}
+
+.product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.product-description {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-bottom: 1rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Descriptions come from the rich-text editor with inline fonts; keep them in the site font. */
+.product-description * {
+    font-family: inherit !important;
+    font-size: inherit !important;
+}

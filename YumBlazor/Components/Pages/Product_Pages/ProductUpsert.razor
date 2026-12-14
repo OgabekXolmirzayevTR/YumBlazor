@@ -1,5 +1,8 @@
 ﻿@page "/product/create"
 @page "/product/update/{id:int}"
+@using Microsoft.AspNetCore.Authorization
+@using YumBlazor.Utility
+@attribute [Authorize(Roles = SD.Role_Admin)]
 @inject IProductRepository ProductRepository
 @inject ICategoryRepository CategoryRepository
 @inject NavigationManager NavigationManager
@@ -161,7 +164,7 @@ else
 
         var file = e.File;
         System.IO.FileInfo fileInfo = new(file.Name);
-        var newFileName = $"{Guid.NewGuid()}.{fileInfo.Extension}";
+        var newFileName = $"{Guid.NewGuid()}{fileInfo.Extension}"; // Extension already includes the dot
 
         if (!Directory.Exists(DirectoryPath))
         {
@@ -183,8 +186,9 @@ else
             return;
 
         var fileToDelete = Product.ImageUrl.Split('/').Reverse().First();
-        var filePathToDeleteImage = Path.Combine(DirectoryPath, fileToDelete);
+        var filePathToDeleteImage = Path.Combine(DirectoryPath!, fileToDelete);
 
+        if (!File.Exists(filePathToDeleteImage))
         {
             Product.ImageUrl = null;
             return;

@@ -54,7 +54,8 @@ builder.Services.AddScoped<IShoppingCartRepository, ShoppingCartRepository>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 
 builder.Services.AddRadzenComponents();
-builder.Services.AddSingleton<SharedStateService>();
+// Scoped = one instance per user circuit. A singleton shared the cart badge between all users.
+builder.Services.AddScoped<SharedStateService>();
 builder.Services.AddScoped<PaymentService>();
 
 var app = builder.Build();

@@ -46,40 +46,40 @@ else
                     </li>
                 }
             </ul>
-            <div class="row mt-4 mx-1">
+            <div class="row g-4 mt-2 mx-1 product-grid">
+                @if (!FilteredProducts.Any())
+                {
+                    <div class="col-12">
+                        <div class="alert alert-light text-center">No food items match your search.</div>
+                    </div>
+                }
                 @foreach (var prod in FilteredProducts)
                 {
-                    <div class="col-12 col-md-6 col-lg-4 pe-3 mb-5">
-                        <div class="card">
-                            <div class="mt-3 mb-2 row">
-                                <div class="col-6 px-3">
+                    <div class="col-12 col-sm-6 col-lg-4 col-xxl-3">
+                        <div class="card product-card h-100 shadow-sm">
+                            <div class="d-flex justify-content-between align-items-start px-3 pt-3">
+                                <div>
                                     @if (!string.IsNullOrEmpty(prod.SpecialTag))
                                     {
-                                        <i class="bi bi-star btn btn-outline-success disabled"> @prod.SpecialTag</i>
+                                        <span class="badge rounded-pill text-bg-light border border-success text-success">
+                                            <i class="bi bi-star"></i> @prod.SpecialTag
+                                        </span>
                                     }
                                 </div>
-                                <div class="col-6 text-end px-3 text-danger h3">
+                                <div class="text-danger fs-4 fw-semibold">
                                     @prod.Price.ToString("C", CultureInfo.GetCultureInfo("en-us"))
                                 </div>
                             </div>
-                            <div class="text-center">
-                                @if (!string.IsNullOrEmpty(prod.ImageUrl))
-                                {
-                                    <img class="card-img-top img-thumbnail img-rounded w-50 mt-2" src="@prod.ImageUrl" />
-                                }
-                                else
-                                {
-                                    <img class="card-img-top img-thumbnail img-rounded w-50 mt-2" src="images/default.png" style="" />
-                                }
+                            <div class="product-image-wrapper mx-3 mt-3">
+                                <img class="product-image" alt="@prod.Name"
+                                     src="@(string.IsNullOrEmpty(prod.ImageUrl) ? "images/default.png" : prod.ImageUrl)" />
                             </div>
-                            <div class="card-body">
+                            <div class="card-body d-flex flex-column">
                                 <h5 class="card-title text-center lead text-success">@prod.Name</h5>
-                                <p class="card-text mt-2">@((MarkupString)@prod.Description)</p>
-                                <h4 class="text-center">
-                                    <div class="m-lg-auto p-2" @onclick="()=>AddOrderItem(prod)">
-                                        <i class="bi bi-cart3 btn btn-success text-right px-5 form-control"> Add to cart</i>
-                                    </div>
-                                </h4>
+                                <div class="card-text product-description mt-2 mark-up-string">@((MarkupString)(prod.Description ?? string.Empty))</div>
+                                <button type="button" class="btn btn-success w-100 mt-auto" @onclick="() => AddOrderItem(prod)">
+                                    <i class="bi bi-cart3"></i> Add to cart
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -116,30 +116,33 @@ else
 
     private void FilterProducts(int categoryId)
     {
-        if (categoryId == 0)
-        {
-            FilteredProducts = Products;
-            _selectedCategoryId = categoryId;
-            return;
-        }
-
-        FilteredProducts = Products.Where(u => u.CategoryId == categoryId).ToList();
         _selectedCategoryId = categoryId;
-        _searchText = string.Empty;
+        ApplyFilters();
     }
 
-    private void FilterProductByName(string newValueOfSearchText)
+    private void FilterProductByName(string? newValueOfSearchText)
     {
-        if (string.IsNullOrWhiteSpace(newValueOfSearchText))
+        _searchText = newValueOfSearchText ?? string.Empty;
+        ApplyFilters();
+    }
+
+    // Category tab and search box work together: search only within the selected category.
+    private void ApplyFilters()
+    {
+        IEnumerable<Product> result = Products;
+
+        if (_selectedCategoryId != 0)
         {
-            FilteredProducts = Products;
+            result = result.Where(u => u.CategoryId == _selectedCategoryId);
         }
-        else
+
+        if (!string.IsNullOrWhiteSpace(_searchText))
         {
-            FilteredProducts = Products
-                .Where(u => u.Name.Contains(newValueOfSearchText, StringComparison.InvariantCultureIgnoreCase)).ToList();
+            var term = _searchText.Trim();
+            result = result.Where(u => u.Name.Contains(term, StringComparison.InvariantCultureIgnoreCase));
         }
-        _searchText = newValueOfSearchText;
+
+        FilteredProducts = result.ToList();
     }
 
     private string GetActiveTabClass(int categoryId)
@@ -167,11 +170,11 @@ else
 
             if (result)
             {
-                _JS?.ToastrSuccess("Product added to cart successfully");
+                await _JS.ToastrSuccess("Product added to cart successfully");
             }
             else
             {
-                _JS?.ToastrError("Error encountered");
+                await _JS.ToastrError("Error encountered");
             }
         }
     }

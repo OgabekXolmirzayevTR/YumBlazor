@@ -1,8 +1,14 @@
 ﻿@page "/order/confirmation/{session_id}"
+@using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
 @using YumBlazor.Services
 @using YumBlazor.Utility
+@attribute [Authorize]
 @inject PaymentService _paymentService
 @inject IShoppingCartRepository _shoppingCartRepository
+@inject SharedStateService _sharedStateService
+@inject AuthenticationStateProvider _authenticationStateProvider
+@inject ILogger<OrderConfirmation> _logger
 
 @if (IsProcessing)
 {
@@ -10,32 +16,64 @@
         <img src="/images/loading.gif" alt="loading" />
     </div>
 }
+else if (orderHeader is null)
+{
+    <div class="p-4">
+        <div class="alert alert-warning">We could not find this order. If you paid, please check your order list.</div>
+        <a href="order/list" class="btn btn-secondary">Go to Orders</a>
+    </div>
+}
+else if (orderHeader.Status == SD.StatusPending || orderHeader.Status == SD.StatusCancelled)
+{
+    <div class="p-4">
+        <div class="alert alert-warning">
+            Payment for order <b>@orderHeader.Id</b> has not been completed yet (status: @orderHeader.Status).
+        </div>
+        <a href="cart" class="btn btn-secondary">Back to Cart</a>
+    </div>
+}
 else
 {
     <div class="text-center">
-        <h1 class="pt-4 text-success">You are one stop closer to delicious food!</h1>
+        <h1 class="pt-4 text-success">You are one step closer to delicious food!</h1>
         <p>Your order is confirmed! Please note your order ID for any questions. </p>
         <p>Order ID: <b>@orderHeader.Id</b></p>
         <hr />
-        <img src="/images/lawn_leaf.jpg" width="40%" />
+        <img src="/images/lawn_leaf.jpg" width="40%" alt="" />
         <hr />
     </div>
-
 }
 
 @code {
     [Parameter]
-    public string session_id { get; set; }
+    public string session_id { get; set; } = string.Empty;
 
     private bool IsProcessing { get; set; } = true;
-    private OrderHeader orderHeader { get; set; }
+    private OrderHeader? orderHeader { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        orderHeader = await _paymentService.CheckPaymentStatusAndUpdateOrder(session_id);
-        if (orderHeader.Status == SD.StatusApproved)
+        var user = (await _authenticationStateProvider.GetAuthenticationStateAsync()).User;
+        var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        try
         {
-            await _shoppingCartRepository.ClearCartAsync(orderHeader.UserId);
+            var order = await _paymentService.CheckPaymentStatusAndUpdateOrder(session_id);
+
+            // Only the customer who placed the order may confirm it.
+            if (order is not null && order.UserId == userId)
+            {
+                orderHeader = order;
+                if (orderHeader.Status == SD.StatusApproved)
+                {
+                    await _shoppingCartRepository.ClearCartAsync(orderHeader.UserId);
+                    _sharedStateService.TotalCartCount = 0;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not confirm order for Stripe session {SessionId}", session_id);
         }
 
         IsProcessing = false;
