@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Radzen;
@@ -22,27 +22,17 @@ builder.Services.AddScoped<IdentityUserAccessor>();
 builder.Services.AddScoped<IdentityRedirectManager>();
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
 
-var authenticationBuilder = builder.Services.AddAuthentication(options =>
+builder.Services.AddAuthentication(options =>
     {
         options.DefaultScheme = IdentityConstants.ApplicationScheme;
         options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
-    });
-
-// Facebook credentials come from configuration (user-secrets locally), never from source code:
-//   dotnet user-secrets set "Authentication:Facebook:AppId" "<id>"
-//   dotnet user-secrets set "Authentication:Facebook:AppSecret" "<secret>"
-var facebookAppId = builder.Configuration["Authentication:Facebook:AppId"];
-var facebookAppSecret = builder.Configuration["Authentication:Facebook:AppSecret"];
-if (!string.IsNullOrWhiteSpace(facebookAppId) && !string.IsNullOrWhiteSpace(facebookAppSecret))
-{
-    authenticationBuilder.AddFacebook(options =>
+    })
+    .AddFacebook(options =>
     {
-        options.AppId = facebookAppId;
-        options.AppSecret = facebookAppSecret;
-    });
-}
-
-authenticationBuilder.AddIdentityCookies();
+        options.AppId = "1538375417783932";
+        options.AppSecret = "49d5d0cebad48ac3d15616e49d254063";
+    })
+    .AddIdentityCookies();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
