@@ -9,6 +9,8 @@
 @inject NavigationManager _navigationManager
 @inject SharedStateService _sharedStateService
 @inject PaymentService _paymentService
+@inject IJSRuntime _jsRuntime
+@inject ILogger<Cart> _logger
 @attribute [Authorize]
 
 <PageTitle>Cart · YumBlazor</PageTitle>
@@ -179,7 +181,20 @@ else
         await Task.Yield();
         OrderHeader.OrderDetails = SD.ConvertShoppingCartListToOrderDetail(ShoppingCarts.ToList());
 
-        var session = _paymentService.CreateStripeCheckoutSession(OrderHeader);
+        Stripe.Checkout.Session session;
+        try
+        {
+            session = _paymentService.CreateStripeCheckoutSession(OrderHeader);
+        }
+        catch (Exception ex)
+        {
+            // No internet or Stripe unavailable: keep the cart and show a message instead of crashing the page.
+            _logger.LogError(ex, "Could not create Stripe checkout session");
+            IsProcessing = false;
+            await _jsRuntime.ToastrError("Payment service is not available right now. Please check your internet connection and try again.");
+            return;
+        }
+
         OrderHeader.SessionId = session.Id;
 
         await _orderRepository.CreateAsync(OrderHeader);

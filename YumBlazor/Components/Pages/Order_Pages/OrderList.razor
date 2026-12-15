@@ -30,27 +30,27 @@ else
                                 ShowPagingSummary="true" Data="@OrderHeaders" ColumnWidth="300px" 
                                 LogicalFilterOperator="LogicalFilterOperator.Or" SelectionMode="DataGridSelectionMode.Single">
                     <Columns>
-                        <RadzenDataGridColumn Property="Id" Filterable="true" Title="ID" Frozen="true" Width="80px" />
+                        <RadzenDataGridColumn Property="Id" Filterable="true" Title="ID" Frozen="true" Width="70px" />
                      
-                        <RadzenDataGridColumn Property="Name" Title="Name" Frozen="true" Width="120px" />
-                        <RadzenDataGridColumn Property="PhoneNumber" Title="Phone Number" Width="120px" />
-                        <RadzenDataGridColumn Property="Email" Title="Email" Width="200px" />
-                        <RadzenDataGridColumn Property="OrderTotal" Title="Order Total" Width="120px">
+                        <RadzenDataGridColumn Property="Name" Title="Name" Frozen="true" Width="110px" />
+                        <RadzenDataGridColumn Property="PhoneNumber" Title="Phone Number" Width="130px" />
+                        <RadzenDataGridColumn Property="Email" Title="Email" Width="170px" />
+                        <RadzenDataGridColumn Property="OrderTotal" Title="Order Total" Width="110px">
                             <Template Context="orderHeader">
                                 @orderHeader.OrderTotal.ToString("C", CultureInfo.GetCultureInfo("en-us"))
                             </Template>
                         </RadzenDataGridColumn>
-                        <RadzenDataGridColumn Property="OrderDate" Title="Order Date" Width="160px">
+                        <RadzenDataGridColumn Property="OrderDate" Title="Order Date" Width="115px">
                             <Template Context="orderHeader">
                                 @orderHeader.OrderDate.ToString("dd MMM yyyy", CultureInfo.GetCultureInfo("en-us"))
                             </Template>
                         </RadzenDataGridColumn>
-                        <RadzenDataGridColumn Property="Status" Title="Status" Width="160px">
+                        <RadzenDataGridColumn Property="Status" Title="Status" Width="115px">
                             <Template Context="orderHeader">
                                 <StatusBadge Status="@orderHeader.Status" />
                             </Template>
                         </RadzenDataGridColumn>
-                        <RadzenDataGridColumn Title="Action" Sortable="false" Filterable="false" Width="80px" TextAlign="TextAlign.Center">
+                        <RadzenDataGridColumn Title="Action" Sortable="false" Filterable="false" Width="100px" TextAlign="TextAlign.Center">
                             <Template Context="orderHeader">
                                 <RadzenButton Shade="Shade.Lighter" Text="Details" ButtonStyle="ButtonStyle.Primary"
                                               Click="@(()=>_navigationManager.NavigateTo($"order/details/{orderHeader.Id}"))"></RadzenButton>
